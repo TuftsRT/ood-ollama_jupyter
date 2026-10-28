@@ -1,8 +1,20 @@
 ---
 <%
 @partition_filter = :gpu
+@partition_qos_path = '/etc/ood/config/apps/dashboard/batch_connect/partials/partition_qos.rb'
 _partial_path = '/etc/ood/config/apps/dashboard/batch_connect/partials/resource_discovery.erb'
 ERB.new(File.read(_partial_path)).result(binding)
+%>
+<%
+# resource_discovery.erb's generators take no per-app options, so apply this
+# app's default value and extra help text to the generated field YAML.
+# extra_help is also set as data-extra-help so form.js keeps it when it
+# rewrites the help text on partition/GPU changes.
+def customize_field(yaml, default_value:, extra_help:)
+  yaml.sub(/^  value: .*$/) { "  value: #{default_value}" }
+      .sub(/^    data:\n/) { "    data:\n      extra_help: '#{extra_help.gsub("'", "''")}'\n" }
+      .sub(/^  help: "(.*)"$/) { "  help: \"#{$1} #{extra_help.gsub('"') { '\\"' }}\"" }
+end
 %>
 
 cluster: "pax"
@@ -13,17 +25,17 @@ attributes:
 
 <%= generate_partition_field.indent(2) %>
 <%= generate_gpu_type_field.indent(2) %>
-<%= generate_num_cores_field(
+<%= customize_field(generate_num_cores_field,
+      default_value: 8,
       extra_help: "As a rule of thumb, scale this with the size of the LLM you plan to run: " \
                   "larger models benefit from more cores for data loading and tokenization. " \
-                  "If you are unsure, the default above is a reasonable starting point.",
-      default_value: 8
+                  "If you are unsure, the default above is a reasonable starting point."
     ).indent(2) %>
-<%= generate_num_memory_field(
+<%= customize_field(generate_num_memory_field,
+      default_value: 32,
       extra_help: "A simple starting point is roughly double your selected core count, in GB " \
                   "(for example, 8 cores suggests about 16GB memory). Larger models need " \
-                  "proportionally more.",
-      default_value: 32
+                  "proportionally more."
     ).indent(2) %>
 <%= generate_num_hours_field.indent(2) %>
 
