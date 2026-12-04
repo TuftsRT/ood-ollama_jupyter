@@ -1,7 +1,6 @@
 ---
 name: "LLM Notebooks (Ollama + Jupyter)"
-category: Interactive Apps
-subcategory: AI
+category: "AI Apps"
 role: batch_connect
 description: |
   LLM Notebooks combines open-source large language models with a Jupyter-based Python environment on Tufts HPC, letting you build intelligent workflows, prototype AI-driven agents, and integrate generative models into data analysis and coursework. Built on [Ollama](https://ollama.com/) and [Jupyter Notebook].
